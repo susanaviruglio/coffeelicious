@@ -17,7 +17,7 @@ dive into tastiest coffees from around the world. This Coffeeshop has been built
 
 - Detail information about each item.
 
-- Users may wish to create an account to improve their experience by allowing registration
+- Users may wish to create an account to improve their experience by allowing registration.
 
 - Provide a shopping cart visible and easy to access; easy to delete, to add or modify.
 
