@@ -9,3 +9,8 @@ node_modules/
 cloudinary_python.txt
 .sqlite3
 *.pyc
+
+# local setup
+venv/
+.venv/
+staticfiles/
