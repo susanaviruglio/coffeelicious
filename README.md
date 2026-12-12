@@ -4,7 +4,7 @@
 Welcome to Coffeelicious, where we know that life is too short for a bad coffee and
 dive into tastiest coffees from around the world. This Coffeeshop has been built by using a full stack framework with Django, your journey starts here.
 
-[Visit Coffeelicious!](https://coffeelicious-0a5548d626d6.herokuapp.com/)
+[Visit Coffeelicious!](https://coffeelicious-m9mg.onrender.com/)
 
 <img src="static/images/presentation.png">
 
