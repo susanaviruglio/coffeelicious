@@ -14,6 +14,10 @@ from pathlib import Path
 import os
 import dj_database_url
 
+# Load local environment variables (env.py is git-ignored, never commit it)
+if os.path.isfile(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'env.py')):
+    import env  # noqa: F401
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -28,7 +32,9 @@ SECRET_KEY = os.environ.get('SECRET_KEY', '')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = 'DEVELOPMENT' in os.environ
 
-ALLOWED_HOSTS = ['coffeelicious-0a5548d626d6.herokuapp.com', 'localhost'] # for heroku
+ALLOWED_HOSTS = ['coffeelicious-0a5548d626d6.herokuapp.com', 'localhost', '127.0.0.1'] # for heroku
+
+CSRF_TRUSTED_ORIGINS = ['https://coffeelicious-0a5548d626d6.herokuapp.com']
 
 
 # Application definition
@@ -52,22 +58,26 @@ INSTALLED_APPS = [
 
 
     
-    'crispy_forms', # other installed (pip3 install django-crispy-forms==1.14.0)
+    'crispy_forms', # other installed (django-crispy-forms 2.x)
+    'crispy_bootstrap4', # bootstrap4 template pack, a separate package since crispy-forms 2.0
     'storages', # for heroku, installed django-storages
     ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware', # serves static files on Heroku when AWS is not used
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware', # required by newer allauth
 ]
 
 ROOT_URLCONF = 'coffeelicious.urls'
 
+CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap4'
 CRISPY_TEMPLATE_PACK = 'bootstrap4' # it tells which template back I use for the checkout
 
 TEMPLATES = [
@@ -134,7 +144,9 @@ WSGI_APPLICATION = 'coffeelicious.wsgi.application'
 
 if 'DATABASE_URL' in os.environ:
     DATABASES = {
-        'default': dj_database_url.parse(os.environ.get('DATABASE_URL'))
+        'default': dj_database_url.parse(
+            os.environ.get('DATABASE_URL'), conn_max_age=600
+        )
     }
 else:
     DATABASES = {
@@ -173,8 +185,6 @@ TIME_ZONE = 'UTC'
 
 USE_I18N = True
 
-USE_L10N = True
-
 USE_TZ = True
 
 
@@ -186,6 +196,12 @@ STATICFILES_DIRS = (os.path.join(BASE_DIR, 'static'),)
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
 
 
 if 'USE_AWS' in os.environ:
@@ -202,10 +218,12 @@ if 'USE_AWS' in os.environ:
     AWS_S3_CUSTOM_DOMAIN = f'{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com'
 
     # Static and media files
-    STATICFILES_STORAGE = 'custom_storages.StaticStorage'
     STATICFILES_LOCATION = 'static'
-    DEFAULT_FILE_STORAGE = 'custom_storages.MediaStorage'
     MEDIAFILES_LOCATION = 'media'
+    STORAGES = {
+        'default': {'BACKEND': 'custom_storages.MediaStorage'},
+        'staticfiles': {'BACKEND': 'custom_storages.StaticStorage'},
+    }
 
     # Override static and media URLs in production
     STATIC_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/{STATICFILES_LOCATION}/'
