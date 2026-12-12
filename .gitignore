@@ -9,6 +9,7 @@ node_modules/
 cloudinary_python.txt
 .sqlite3
 *.pyc
+db.sqlite3
 
 # local setup
 venv/
